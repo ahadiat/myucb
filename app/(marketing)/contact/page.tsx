@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { useRouter } from "next/navigation";
+
 import {
   StudentInformation,
   WeeklyMealSelection,
@@ -29,126 +31,195 @@ import WhatsAppButton from "../../components/whatsapp";
 import { AlertCircle, MessageCircle, QrCode, X } from "lucide-react";
 
 export default function Home() {
-  const [student, setStudent] =
-    useState<StudentInformationData>(
-      initialStudentInformation
-    );
-
-  const [meals, setMeals] = useState<MealData>(
-    createInitialMealSelection()
+ const [student, setStudent] =
+  useState<StudentInformationData>(
+    initialStudentInformation
   );
 
-  const [proof, setProof] = useState<File | null>(null);
+const [meals, setMeals] = useState<MealData>(
+  createInitialMealSelection()
+);
 
-  const [submitting, setSubmitting] = useState(false);
+const router = useRouter();
 
-  const [isCompleted, setIsCompleted] = useState(false);
+const [checking, setChecking] = useState(true);
+const [proof, setProof] = useState<File | null>(null);
+const [submitting, setSubmitting] = useState(false);
+const [isCompleted, setIsCompleted] = useState(false);
+const [submissionFailed, setSubmissionFailed] = useState(false);
 
-  const [submissionFailed, setSubmissionFailed] = useState(false);
+const [submissionResult, setSubmissionResult] =
+  useState<SubmissionResult | null>(null);
 
-  const [submissionResult, setSubmissionResult] =
-    useState<SubmissionResult | null>(null);
+const [hydrated, setHydrated] = useState(false);
 
-  const [hydrated, setHydrated] = useState(false);
+const [formNotice, setFormNotice] = useState<string | null>(null);
 
-  // State UI amaran menggantikan alert()
-  const [formNotice, setFormNotice] = useState<string | null>(null);
 
-  // Load saved registration
-  useEffect(() => {
+// 1. Check registration/payment window
+useEffect(() => {
+  let cancelled = false;
+
+  async function checkPaymentWindow() {
     try {
-      const saved = localStorage.getItem(
-        "dapominda_registration"
-      );
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-
-        if (parsed.student) {
-          setStudent(parsed.student);
-        }
-
-        if (Array.isArray(parsed.meals)) {
-          setMeals(parsed.meals);
-        }
-      }
-    } catch (error) {
-      console.error(
-        "Unable to load registration draft.",
-        error
-      );
-    } finally {
-      setHydrated(true);
-    }
-  }, []);
-
-  // Automatically save registration draft
-  useEffect(() => {
-    if (!hydrated) return;
-
-    try {
-      localStorage.setItem(
-        "dapominda_registration",
-        JSON.stringify({
-          student,
-          meals,
-        })
-      );
-    } catch (error) {
-      console.error(
-        "Unable to save registration draft.",
-        error
-      );
-    }
-  }, [student, meals, hydrated]);
-
-  // Kosongkan notis apabila bukti pembayaran dimuat naik
-  useEffect(() => {
-    if (proof && formNotice) {
-      setFormNotice(null);
-    }
-  }, [proof, formNotice]);
-
-  // Submit registration
-  async function handleSubmit() {
-    if (!proof) {
-      setFormNotice(
-        "Sila muat naik bukti pembayaran anda sebelum menghantar pendaftaran."
-      );
-      return;
-    }
-
-    setFormNotice(null);
-    setSubmitting(true);
-    setSubmissionResult(null);
-    setSubmissionFailed(false);
-
-    try {
-      const result = await submitRegistration({
-        student,
-        meals,
-        proof,
+      const response = await fetch("/api/registration", {
+        method: "GET",
+        cache: "no-store",
       });
 
-      setSubmissionResult(result);
+      const result = await response.json();
 
-      if (result.success && result.verified) {
-        setIsCompleted(true);
-      } else {
-        setSubmissionFailed(true);
+      if (!response.ok || !result.success) {
+        throw new Error("Unable to check registration status.");
       }
-    } catch (error) {
-      console.error("Submission error:", error);
 
-      setSubmissionFailed(true);
-    } finally {
-      setSubmitting(false);
+      if (cancelled) return;
+
+      if (result.open === false) {
+        router.replace("/close");
+        return;
+      }
+
+      setChecking(false);
+    } catch (error) {
+      if (cancelled) return;
+
+      console.error("Registration check failed:", error);
+
+      router.replace("/close?error=check-failed");
     }
   }
 
-  if (!hydrated) return null;
+  checkPaymentWindow();
 
-  if (isCompleted) {
+  return () => {
+    cancelled = true;
+  };
+}, [router]);
+
+
+// 2. Load saved registration draft
+useEffect(() => {
+  try {
+    const saved = localStorage.getItem(
+      "dapominda_registration"
+    );
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (parsed.student) {
+        setStudent(parsed.student);
+      }
+
+      if (
+        parsed.meals &&
+        typeof parsed.meals === "object" &&
+        !Array.isArray(parsed.meals)
+      ) {
+        setMeals(parsed.meals);
+      }
+    }
+  } catch (error) {
+    console.error(
+      "Unable to load registration draft.",
+      error
+    );
+  } finally {
+    setHydrated(true);
+  }
+}, []);
+
+
+// 3. Automatically save registration draft
+useEffect(() => {
+  if (!hydrated) return;
+
+  try {
+    localStorage.setItem(
+      "dapominda_registration",
+      JSON.stringify({
+        student,
+        meals,
+      })
+    );
+  } catch (error) {
+    console.error(
+      "Unable to save registration draft.",
+      error
+    );
+  }
+}, [student, meals, hydrated]);
+
+
+// 4. Clear notice when payment proof is uploaded
+useEffect(() => {
+  if (proof && formNotice) {
+    setFormNotice(null);
+  }
+}, [proof, formNotice]);
+
+
+// 5. Submit registration
+async function handleSubmit() {
+  // Prevent duplicate submissions
+  if (submitting || isCompleted) return;
+
+  if (!proof) {
+    setFormNotice(
+      "Sila muat naik bukti pembayaran anda sebelum menghantar pendaftaran."
+    );
+    return;
+  }
+
+  setFormNotice(null);
+  setSubmitting(true);
+  setSubmissionResult(null);
+  setSubmissionFailed(false);
+
+  try {
+    const result = await submitRegistration({
+      student,
+      meals,
+      proof,
+    });
+
+    setSubmissionResult(result);
+
+    if (result.success && result.verified) {
+      setIsCompleted(true);
+
+      // Clear saved draft after successful verification
+      localStorage.removeItem("dapominda_registration");
+    } else {
+      setSubmissionFailed(true);
+    }
+  } catch (error) {
+    console.error("Submission error:", error);
+
+    setSubmissionFailed(true);
+  } finally {
+    setSubmitting(false);
+  }
+}
+
+
+// 6. Conditional rendering
+// IMPORTANT: All hooks must be above these conditions.
+
+if (checking) {
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <p>Checking registration availability...</p>
+    </div>
+  );
+}
+
+if (!hydrated) {
+  return null;
+}
+
+if (isCompleted) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12">
         <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 text-center shadow-sm">

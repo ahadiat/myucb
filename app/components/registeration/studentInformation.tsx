@@ -63,22 +63,28 @@ export default function StudentInformation({
         </div>
 
         {/* Matric Number */}
-        <div>
-          <label className={labelClass} htmlFor="matric-number">
-            No Matrik <span className="text-red-500">*</span>
-          </label>
-          <input
-            id="matric-number"
-            type="text"
-            placeholder="e.g. BIF00238"
-            value={value.matric}
-            onChange={(e) =>
-              updateField("matric", e.target.value)
-            }
-            className={inputClass}
-            required
-          />
-        </div>
+       
+<div>
+  <label className={labelClass} htmlFor="matric-number">
+    No Matrik <span className="text-red-500">*</span>
+  </label>
+
+  <input
+    id="matric-number"
+    type="text"
+    placeholder="e.g. BIF00238"
+    value={value.matric}
+    onChange={(e) =>
+      updateField(
+        "matric",
+        e.target.value.toUpperCase().replace(/\s/g, "")
+      )
+    }
+    className={inputClass}
+    required
+  />
+</div>
+
 
         {/* Phone */}
         <div>
