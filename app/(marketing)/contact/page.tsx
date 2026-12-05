@@ -26,9 +26,10 @@ import {
   type SubmissionResult,
 } from "../../lib/SubmitRegistration";
 
-import WhatsAppButton from "../../components/whatsapp";
+import FloatingActionButtons from "../../components/whatsapp";
 
 import { AlertCircle, MessageCircle, QrCode, X } from "lucide-react";
+
 
 export default function Home() {
  const [student, setStudent] =
@@ -347,7 +348,7 @@ if (isCompleted) {
 
   return (
     <main className="min-h-screen bg-gray-50/60 overflow-x-hidden">
-      <section className="mx-auto w-full max-w-4xl px-4 pb-20 pt-6 sm:px-6 sm:py-10 lg:py-12">
+      <section className="mx-auto w-full max-w-4xl px-4 pb-30 pt-6 sm:px-6 sm:py-10 lg:py-12">
         {/* Title & Logo Universiti: Pendaftaran Dapur Minda */}
         <header className="mb-6 sm:mb-8 border-b border-gray-200 pb-5 sm:pb-6">
           <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-4">
@@ -520,8 +521,7 @@ if (isCompleted) {
           )}
         </div>
       </section>
-
-      <WhatsAppButton />
+<FloatingActionButtons />
     </main>
   );
 }
