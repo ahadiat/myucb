@@ -28,7 +28,7 @@ import {
 
 import FloatingActionButtons from "../../components/whatsapp";
 
-import { AlertCircle, MessageCircle, QrCode, X } from "lucide-react";
+import { AlertCircle, ClipboardCheck, MessageCircle, QrCode, X } from "lucide-react";
 
 
 export default function Home() {
@@ -266,6 +266,27 @@ if (isCompleted) {
           <p className="mt-4 sm:mt-5 text-xs sm:text-sm text-gray-500">
             Thank you sebab dah daftar Dapo Minda!
           </p>
+
+             <a
+            href="https://wa.me/601121982971?text=Assalamualaikum%2C%20saya%20menghadapi%20masalah%20semasa%20pendaftaran%20Dapo%20Minda.%20Mohon%20bantuan%20pihak%20admin."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-xs sm:text-sm md:text-base font-semibold text-white transition hover:bg-green-600"
+          >
+            <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+            <span>Hubungi Admin melalui WhatsApp</span>
+          </a>
+
+          <a
+  href="https://semakdapominda.netlify.app/dapo-dua.html"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Semak Dapo Minda"
+  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs sm:text-sm md:text-base font-semibold text-white transition hover:bg-blue-700"
+>
+  <ClipboardCheck className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+  <span>Semak Dapo Minda</span>
+</a>
         </div>
       </main>
     );
@@ -337,6 +358,17 @@ if (isCompleted) {
             <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
             <span>Hubungi Admin melalui WhatsApp</span>
           </a>
+
+          <a
+  href="https://semakdapominda.netlify.app/dapo-dua.html"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Semak Dapo Minda"
+  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs sm:text-sm md:text-base font-semibold text-white transition hover:bg-blue-700"
+>
+  <ClipboardCheck className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+  <span>Semak Dapo Minda</span>
+</a>
 
           <p className="mt-5 text-[11px] sm:text-xs text-gray-400">
             Dapo Minda · Khidmat dan kebajikan pelajar
